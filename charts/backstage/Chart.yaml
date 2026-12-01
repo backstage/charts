@@ -38,4 +38,9 @@ sources:
 # This is the chart version. This version number should be incremented each time you make changes
 # to the chart and its templates, including the app version.
 # Versions are expected to follow Semantic Versioning (https://semver.org/)
-version: 2.12.0
+version: 2.13.0
+
+# Default Backstage image tag, used when `backstage.image.tag` is empty.
+# Override at packaging time with `helm package --app-version <tag>`.
+# Keep this quoted.
+appVersion: "1.55.2"
