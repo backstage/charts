@@ -11,7 +11,7 @@ A Helm chart for deploying a Backstage application
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | Backstage |  | <https://backstage.io> |
 
