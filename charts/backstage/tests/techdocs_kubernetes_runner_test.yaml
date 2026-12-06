@@ -21,6 +21,9 @@ tests:
             name: APP_CONFIG_techdocs_generator_runIn
             value: kubernetes
         template: backstage-deployment.yaml
+      - notExists:
+          path: spec.template.spec.initContainers
+        template: backstage-deployment.yaml
 
   - it: renders the shared volume, permissions and Backstage config when enabled
     set:
@@ -90,8 +93,12 @@ tests:
           value:
             - name: APP_CONFIG_backend_listen_port
               value: "7007"
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
             - name: APP_CONFIG_backend_workingDirectory
-              value: /var/backstage/work
+              value: /var/backstage/work/$(POD_NAME)
             - name: APP_CONFIG_techdocs_generator_runIn
               value: kubernetes
             - name: APP_CONFIG_techdocs_generator_kubernetes_namespace
@@ -107,6 +114,47 @@ tests:
                 fieldRef:
                   fieldPath: spec.nodeName
         template: backstage-deployment.yaml
+      - equal:
+          path: spec.template.spec.initContainers
+          value:
+            - name: techdocs-working-directory
+              image: ghcr.io/backstage/backstage:latest
+              imagePullPolicy: ""
+              command: [mkdir, -p, /var/backstage/work/$(POD_NAME)]
+              env:
+                - name: POD_NAME
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.name
+              volumeMounts:
+                - name: techdocs-work
+                  mountPath: /var/backstage/work
+        template: backstage-deployment.yaml
+
+  - it: creates the working directory as the Backstage user, before user init containers
+    set:
+      serviceAccount.create: true
+      techdocs.kubernetesRunner.enabled: true
+      backstage.containerSecurityContext:
+        runAsUser: 1000
+      backstage.initContainers:
+        - name: wait-for-db
+          image: busybox
+    template: backstage-deployment.yaml
+    asserts:
+      - equal:
+          path: spec.template.spec.initContainers[0].securityContext
+          value:
+            runAsUser: 1000
+      - lengthEqual:
+          path: spec.template.spec.initContainers
+          count: 2
+      - equal:
+          path: spec.template.spec.initContainers[0].name
+          value: techdocs-working-directory
+      - equal:
+          path: spec.template.spec.initContainers[1].name
+          value: wait-for-db
 
   - it: passes required node affinity to the runner
     set:
@@ -197,6 +245,16 @@ tests:
           content:
             name: techdocs-work
             mountPath: /data/work
+        template: backstage-deployment.yaml
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: APP_CONFIG_backend_workingDirectory
+            value: /data/work/$(POD_NAME)
+        template: backstage-deployment.yaml
+      - equal:
+          path: spec.template.spec.initContainers[0].command
+          value: [mkdir, -p, /data/work/$(POD_NAME)]
         template: backstage-deployment.yaml
 
   - it: refuses to bind the namespace's default ServiceAccount
