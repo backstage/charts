@@ -244,7 +244,7 @@ Kubernetes: `>= 1.19.0-0`
 | techdocs.kubernetesRunner.persistence.existingClaim | Name of an existing PersistentVolumeClaim to use instead of creating one | string | `""` |
 | techdocs.kubernetesRunner.persistence.size | Size of the created PersistentVolumeClaim | string | `"10Gi"` |
 | techdocs.kubernetesRunner.persistence.storageClass | StorageClass of the created PersistentVolumeClaim. It must support the configured access modes | string | `""` |
-| techdocs.kubernetesRunner.workRoot | Path where the shared volume is mounted in the Backstage container. Also used as `backend.workingDirectory` | string | `"/var/backstage/work"` |
+| techdocs.kubernetesRunner.workRoot | Path where the shared volume is mounted in the Backstage container. Each pod uses `<workRoot>/<pod name>` as `backend.workingDirectory` | string | `"/var/backstage/work"` |
 
 ## Configure your Backstage instance
 
@@ -386,7 +386,7 @@ Backstage must be able to create directories on the volume. Block storage volume
 +       storageClass: efs-sc
 ```
 
-The chart creates the PersistentVolumeClaim (unless you set `techdocs.kubernetesRunner.persistence.existingClaim`), mounts it at `techdocs.kubernetesRunner.workRoot`, and grants the ServiceAccount a Role that allows it to manage Jobs and read their logs. Kubernetes RBAC can't limit the Role to TechDocs Jobs, so Backstage can create and delete any Job in the release namespace. It also sets `backend.workingDirectory`, `techdocs.generator.runIn` and the namespace, volume and scheduling keys under `techdocs.generator.kubernetes` through `APP_CONFIG_*` environment variables, which take precedence over the same keys in `backstage.appConfig`.
+The chart creates the PersistentVolumeClaim (unless you set `techdocs.kubernetesRunner.persistence.existingClaim`), mounts it at `techdocs.kubernetesRunner.workRoot`, and grants the ServiceAccount a Role that allows it to manage Jobs and read their logs. Kubernetes RBAC can't limit the Role to TechDocs Jobs, so Backstage can create and delete any Job in the release namespace. Each pod gets its own `backend.workingDirectory` under `workRoot`, named after the pod and created by an init container that runs the Backstage image, so the image must include `mkdir`. The chart also sets `techdocs.generator.runIn` and the namespace, volume and scheduling keys under `techdocs.generator.kubernetes` through `APP_CONFIG_*` environment variables, which take precedence over the same keys in `backstage.appConfig`.
 
 Set the other runner options, such as build resources, timeouts and pull secrets for the build image, in `backstage.appConfig`. They are merged with the keys the chart sets:
 

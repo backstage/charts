@@ -543,7 +543,7 @@ techdocs:
     # -- Enable the Kubernetes Job runner for TechDocs builds
     enabled: false
 
-    # -- Path where the shared volume is mounted in the Backstage container. Also used as `backend.workingDirectory`
+    # -- Path where the shared volume is mounted in the Backstage container. Each pod uses `<workRoot>/<pod name>` as `backend.workingDirectory`
     workRoot: /var/backstage/work
 
     # -- How strongly build Jobs are scheduled onto the node Backstage runs on: `preferred`, `required` or `none`

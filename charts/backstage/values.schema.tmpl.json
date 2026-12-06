@@ -1251,7 +1251,7 @@
                         },
                         "workRoot": {
                             "title": "Path where the shared volume is mounted in the Backstage container",
-                            "description": "Also used as `backend.workingDirectory`",
+                            "description": "Each pod uses `<workRoot>/<pod name>` as `backend.workingDirectory`",
                             "type": "string",
                             "pattern": "^/",
                             "default": "/var/backstage/work"
