@@ -4130,8 +4130,8 @@
                             "type": "string"
                         },
                         "tag": {
-                            "default": "latest",
-                            "description": "Immutable tags are recommended.",
+                            "default": "",
+                            "description": "Immutable tags are recommended. Defaults to the chart appVersion when empty.",
                             "title": "Backstage image tag",
                             "type": "string"
                         }

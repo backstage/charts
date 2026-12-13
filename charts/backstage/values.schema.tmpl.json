@@ -505,9 +505,9 @@
                         },
                         "tag": {
                             "title": "Backstage image tag",
-                            "description": "Immutable tags are recommended.",
+                            "description": "Immutable tags are recommended. Defaults to the chart appVersion when empty.",
                             "type": "string",
-                            "default": "latest"
+                            "default": ""
                         },
                         "pullPolicy": {
                             "title": "Specify a imagePullPolicy.",
